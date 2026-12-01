@@ -1,8 +1,6 @@
 import "server-only";
 
-import { cacheLife, cacheTag } from "next/cache";
 import type { PublicCalendar } from "@/content/types";
-import { CALENDAR_CACHE_TAG } from "./google-calendar";
 import { parseICal } from "./ical-parser";
 
 /**
@@ -18,10 +16,6 @@ import { parseICal } from "./ical-parser";
  * returns a calendar with no events. Parsing lives in `ical-parser.ts`.
  */
 export async function getICalCalendar(): Promise<PublicCalendar | null> {
-  "use cache";
-  cacheTag(CALENDAR_CACHE_TAG);
-  cacheLife({ stale: 300, revalidate: 300, expire: 86_400 });
-
   const url = process.env.GOOGLE_CALENDAR_ICAL_URL;
   if (!url) return null;
 

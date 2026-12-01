@@ -14,5 +14,8 @@ export async function getVideos(): Promise<CuratedVideo[]> {
 }
 
 export async function getFeaturedVideo(): Promise<CuratedVideo | undefined> {
-  return (await getVideos()).find((v) => v.featured);
+  "use cache";
+  cacheTag(VIDEOS_CACHE_TAG);
+  const videos = await readVideos();
+  return videos.filter((v) => v.published).find((v) => v.featured);
 }

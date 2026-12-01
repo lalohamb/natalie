@@ -13,11 +13,15 @@ export async function getAdminBooks(): Promise<AdminBook[]> {
 }
 
 export async function getPublishedBooks(): Promise<AdminBook[]> {
-  return (await getAdminBooks()).filter((b) => b.status === "published");
+  "use cache";
+  cacheTag(BOOKS_CACHE_TAG);
+  return (await readBooks()).filter((b) => b.status === "published");
 }
 
 export async function getAdminBook(slug: string): Promise<AdminBook | undefined> {
-  return (await getAdminBooks()).find((b) => b.slug === slug);
+  "use cache";
+  cacheTag(BOOKS_CACHE_TAG);
+  return (await readBooks()).find((b) => b.slug === slug);
 }
 
 // Aliases used by pages that import from @/lib/book-content
