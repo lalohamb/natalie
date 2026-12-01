@@ -25,12 +25,13 @@ export default async function EventDetailPage({ params }: { params: Promise<{ id
   return (
     <>
       {event.imageUrl && (
-        <div className="relative aspect-[3/1] w-full overflow-hidden border-b border-sand bg-linen">
+        <div className="relative h-[300px] sm:h-[420px] lg:h-[500px] w-full overflow-hidden border-b border-sand bg-linen">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src={event.imageUrl}
             alt={event.imageAlt ?? event.title}
             className="h-full w-full object-cover"
+            style={{ objectPosition: event.imagePosition ?? "center" }}
           />
           <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-espresso/60 to-transparent" />
         </div>

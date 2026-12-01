@@ -738,6 +738,7 @@ const eventFormSchema = z.object({
   description: z.string().trim(),
   imageUrl: z.string().trim().optional(),
   imageAlt: z.string().trim().max(300).optional(),
+  imagePosition: z.string().trim().optional(),
   stripeProductId: z.string().trim().optional(),
   stripePriceId: z.string().trim().optional(),
   registrationLabel: z.string().trim().max(60).optional(),
@@ -760,6 +761,7 @@ export async function saveEvent(id: string | null, _prev: FormState, formData: F
     description: String(formData.get("description") ?? ""),
     imageUrl: String(formData.get("imageUrl") ?? "") || undefined,
     imageAlt: String(formData.get("imageAlt") ?? "") || undefined,
+    imagePosition: String(formData.get("imagePosition") ?? "") || undefined,
     stripeProductId: String(formData.get("stripeProductId") ?? "") || undefined,
     stripePriceId: String(formData.get("stripePriceId") ?? "") || undefined,
     registrationLabel: String(formData.get("registrationLabel") ?? "") || undefined,
@@ -797,6 +799,7 @@ export async function saveEvent(id: string | null, _prev: FormState, formData: F
       event.description = d.description;
       event.imageUrl = d.imageUrl;
       event.imageAlt = d.imageAlt;
+      event.imagePosition = d.imagePosition;
       event.stripeProductId = d.stripeProductId;
       event.stripePriceId = d.stripePriceId;
       event.priceCents = priceCents;
@@ -810,6 +813,7 @@ export async function saveEvent(id: string | null, _prev: FormState, formData: F
         description: d.description,
         imageUrl: d.imageUrl,
         imageAlt: d.imageAlt,
+        imagePosition: d.imagePosition,
         stripeProductId: d.stripeProductId,
         stripePriceId: d.stripePriceId,
         priceCents,

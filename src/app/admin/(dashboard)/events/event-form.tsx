@@ -38,10 +38,23 @@ function stripeReducer(s: StripeState, a: StripeAction): StripeState {
   }
 }
 
+const FOCAL_POINTS = [
+  { value: "top left",     label: "↖" },
+  { value: "top center",   label: "↑" },
+  { value: "top right",    label: "↗" },
+  { value: "left",         label: "←" },
+  { value: "center",       label: "·" },
+  { value: "right",        label: "→" },
+  { value: "bottom left",  label: "↙" },
+  { value: "bottom",       label: "↓" },
+  { value: "bottom right", label: "↘" },
+] as const;
+
 export function EventForm({ event, files: initialFiles }: { event?: AdminEvent; files: MediaFile[] }) {
   const [state, action, pending] = useActionState(saveEvent.bind(null, event?.id ?? null), initial);
   const [files, setFiles] = useState(initialFiles);
   const [imageUrl, setImageUrl] = useState(event?.imageUrl ?? "");
+  const [imagePosition, setImagePosition] = useState(event?.imagePosition ?? "center");
 
   const [stripe, dispatchStripe] = useReducer(stripeReducer, {
     products: [],
@@ -131,8 +144,38 @@ export function EventForm({ event, files: initialFiles }: { event?: AdminEvent; 
           </Field>
 
           {imageUrl && (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={imageUrl} alt="Event image preview" className="h-40 w-auto rounded border border-ivory/10 object-cover" />
+            <div className="flex flex-col gap-3">
+              <div className="relative h-44 w-full overflow-hidden rounded border border-ivory/10 bg-ivory/5">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={imageUrl}
+                  alt="Event image preview"
+                  className="h-full w-full object-cover"
+                  style={{ objectPosition: imagePosition }}
+                />
+              </div>
+              <div>
+                <p className="mb-2 font-sans text-xs font-semibold text-ivory">Focal point</p>
+                <div className="grid w-[6.5rem] grid-cols-3 gap-0.5">
+                  {FOCAL_POINTS.map(({ value, label }) => (
+                    <button
+                      key={value}
+                      type="button"
+                      onClick={() => setImagePosition(value)}
+                      title={value}
+                      className={`flex h-8 w-8 items-center justify-center rounded font-sans text-sm transition-colors ${
+                        imagePosition === value
+                          ? "bg-gold text-espresso"
+                          : "bg-ivory/10 text-mist hover:bg-ivory/20"
+                      }`}
+                    >
+                      {label}
+                    </button>
+                  ))}
+                </div>
+                <input type="hidden" name="imagePosition" value={imagePosition} />
+              </div>
+            </div>
           )}
 
           <Field label="Image alt text" htmlFor="imageAlt" hint="Describe the image for screen readers.">

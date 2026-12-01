@@ -4,6 +4,7 @@ import { requireAdmin } from "@/lib/admin-auth";
 import { readEvents } from "@/lib/event-store";
 import { AdminPageHeader, StatusPill, adminButton } from "../../_components/admin-ui";
 import { EventRowActions } from "./event-row-actions";
+import { CopyUrlButton } from "./copy-url-button";
 
 export const metadata: Metadata = { title: "Events" };
 export const instant = false;
@@ -61,6 +62,7 @@ export default async function AdminEventsPage({ searchParams }: { searchParams: 
                   {event.priceCents !== undefined ? ` · $${(event.priceCents / 100).toFixed(2)}` : ""}
                   {event.eventDate ? ` · ${event.eventDate}` : ""}
                 </p>
+                <CopyUrlButton id={event.id} />
               </div>
               <EventRowActions id={event.id} title={event.title} published={event.published} />
             </li>

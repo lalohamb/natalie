@@ -16,6 +16,7 @@ const eventSchema = z.object({
   description: z.string(),
   imageUrl: z.string().optional(),
   imageAlt: z.string().max(300).optional(),
+  imagePosition: z.string().optional(),
   stripeProductId: z.string().optional(),
   stripePriceId: z.string().optional(),
   priceCents: z.number().int().optional(),
