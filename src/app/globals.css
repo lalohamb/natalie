@@ -118,6 +118,11 @@
       transform: none;
     }
   }
+
+  @keyframes marquee-y {
+    0%   { transform: translateY(0); }
+    100% { transform: translateY(-50%); }
+  }
 }
 
 @layer base {
@@ -264,4 +269,8 @@
     outline: 2px solid var(--color-gold-light);
     outline-offset: 2px;
   }
+}
+
+@utility animate-marquee-y {
+  animation: marquee-y linear infinite;
 }

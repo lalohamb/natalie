@@ -12,6 +12,7 @@ import { Eyebrow } from "@/components/ui/eyebrow";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { getPublicCalendar } from "@/lib/google-calendar";
 import { readActiveEvents } from "@/lib/event-store";
+import { FeaturedEventsScroll } from "./featured-events-scroll";
 
 export const metadata: Metadata = {
   title: "Events",
@@ -104,7 +105,7 @@ export default async function EventsPage() {
             </ButtonLink>
           </div>
 
-          <div className={publishedEvents.length > 0 ? "grid gap-8 lg:grid-cols-[1fr_320px] lg:items-start" : ""}>
+          <div className={publishedEvents.length > 0 ? "grid gap-8 lg:grid-cols-[1fr_260px] lg:items-start" : ""}>
             {/* Calendar */}
             <Suspense>
               <EventsCalendar adminEvents={publishedEvents} />
@@ -116,49 +117,7 @@ export default async function EventsPage() {
                 <h2 id="featured-events-heading" className="mb-4 font-sans text-xs font-semibold tracking-[0.14em] text-gold-ink uppercase">
                   Featured Events
                 </h2>
-                <div className="flex flex-col gap-4">
-                  {publishedEvents.map((event) => (
-                    <Link
-                      key={event.id}
-                      href={`/events/${event.id}`}
-                      className="group flex flex-col overflow-hidden rounded-sm border border-sand bg-linen transition-colors hover:border-gold/60"
-                      style={event.color ? { borderTopColor: event.color, borderTopWidth: 3 } : undefined}
-                    >
-                      {event.imageUrl && (
-                        // eslint-disable-next-line @next/next/no-img-element
-                        <img
-                          src={event.imageUrl}
-                          alt={event.imageAlt ?? event.title}
-                          className="aspect-video w-full"
-                          style={{ objectFit: event.imageFit ?? "cover", objectPosition: event.imagePosition ?? "center" }}
-                        />
-                      )}
-                      <div className="flex flex-col gap-2 p-4">
-                        <h3 className="font-display text-lg font-medium text-espresso leading-snug group-hover:text-ember transition-colors">
-                          {event.title}
-                        </h3>
-                        {event.eventDate && (
-                          <p className="font-sans text-xs font-semibold text-gold-ink" style={event.color ? { color: event.color } : undefined}>
-                            {new Date(`${event.eventDate}T00:00:00`).toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric", year: "numeric" })}
-                          </p>
-                        )}
-                        {event.description && (
-                          <p className="line-clamp-2 text-xs text-stone">{event.description}</p>
-                        )}
-                        <div className="mt-1 flex items-center justify-between gap-2">
-                          {event.priceCents !== undefined ? (
-                            <span className="font-sans text-sm font-semibold text-ember">
-                              ${(event.priceCents / 100).toFixed(2)}
-                            </span>
-                          ) : <span />}
-                          <span className="font-sans text-xs font-semibold text-gold-ink uppercase tracking-[0.08em] group-hover:text-ember transition-colors">
-                            {event.registrationLabel ?? "Learn more"} →
-                          </span>
-                        </div>
-                      </div>
-                    </Link>
-                  ))}
-                </div>
+                <FeaturedEventsScroll events={publishedEvents} />
               </aside>
             )}
           </div>

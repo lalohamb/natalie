@@ -15,6 +15,54 @@
       "published": true,
       "displayOrder": 1,
       "createdAt": "2026-12-01T20:29:19.299Z"
+    },
+    {
+      "id": "ev-4797fb28",
+      "title": "I always practice while driving.",
+      "description": "I always practice while driving.",
+      "imageUrl": "/media-files/cover-war-in-the-wait.png",
+      "imagePosition": "center",
+      "imageFit": "cover",
+      "color": "#dc2626",
+      "stripeProductId": "prod_VhtYVyZfzHooKr",
+      "stripePriceId": "price_1UgTlsHHr5ADDVu6QckyiAbv",
+      "priceCents": 4000,
+      "published": true,
+      "displayOrder": 2,
+      "createdAt": "2026-12-01T21:23:25.503Z",
+      "eventDate": "2027-01-25"
+    },
+    {
+      "id": "ev-25b71c67",
+      "title": "be done soon. 💪🏾💪🏾💪🏾",
+      "description": "be done soon. 💪🏾💪🏾💪🏾",
+      "imageUrl": "/media-files/cover-repairing-the-breach.jpg",
+      "imagePosition": "center",
+      "imageFit": "cover",
+      "color": "#0f766e",
+      "stripeProductId": "prod_VhtYVyZfzHooKr",
+      "stripePriceId": "price_1UgTlsHHr5ADDVu6QckyiAbv",
+      "priceCents": 4000,
+      "eventDate": "2027-01-25",
+      "published": true,
+      "displayOrder": 3,
+      "createdAt": "2026-12-01T21:24:23.235Z"
+    },
+    {
+      "id": "ev-587a7811",
+      "title": "be done soon. 💪🏾💪🏾💪🏾",
+      "description": "be done soon. 💪🏾💪🏾💪🏾",
+      "imageUrl": "/media-files/cover-war-in-the-wait.png",
+      "imagePosition": "center",
+      "imageFit": "cover",
+      "color": "#dc2626",
+      "stripeProductId": "prod_VhtYVyZfzHooKr",
+      "stripePriceId": "price_1UgTlsHHr5ADDVu6QckyiAbv",
+      "priceCents": 4000,
+      "eventDate": "2027-01-26",
+      "published": true,
+      "displayOrder": 4,
+      "createdAt": "2026-12-01T21:28:11.911Z"
     }
   ]
 }

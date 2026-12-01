@@ -7,6 +7,7 @@ import type { MediaFile } from "@/lib/media-store";
 import type { StripePrice, StripeProduct } from "@/lib/stripe";
 import { saveEvent, getStripeProductsForPicker, type FormState } from "../../actions";
 import { adminButton, adminInput } from "../../_components/admin-ui";
+import { AdminMiniCalendar } from "./admin-mini-calendar";
 import { FileUploader } from "../../_components/file-uploader";
 
 const initial: FormState = { status: "idle" };
@@ -150,6 +151,17 @@ export function EventForm({ event, files: initialFiles }: { event?: AdminEvent; 
             className={`${adminInput} max-w-xs`}
             onChange={(e) => setEventDate(e.target.value)}
           />
+          <div className="mt-3 max-w-xs">
+            <p className="mb-2 font-sans text-[0.625rem] font-semibold tracking-[0.1em] text-mist uppercase">iCal schedule — pick a date</p>
+            <AdminMiniCalendar
+              selectedDate={eventDate}
+              onSelect={(date) => {
+                setEventDate(date);
+                const input = document.getElementById("eventDate") as HTMLInputElement | null;
+                if (input) input.value = date;
+              }}
+            />
+          </div>
         </Field>
 
         <Field label="Description" htmlFor="description" hint="Full description. Separate paragraphs with a blank line." error={errors.description}>
