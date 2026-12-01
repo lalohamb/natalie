@@ -149,7 +149,16 @@ function useToday(timeZone: string) {
 
 // ---------------------------------------------------------------------------
 
-export function MonthCalendar({ calendar }: { calendar: PublicCalendar }) {
+type AdminEventSlim = { eventDate?: string; color?: string };
+
+export function MonthCalendar({ calendar, adminEvents = [] }: { calendar: PublicCalendar; adminEvents?: AdminEventSlim[] }) {
+  const adminColorByDate = useMemo(() => {
+    const map = new Map<string, string>();
+    for (const e of adminEvents) {
+      if (e.eventDate && e.color) map.set(e.eventDate, e.color);
+    }
+    return map;
+  }, [adminEvents]);
   const { timeZone, rangeStart, rangeEnd } = calendar;
   const today = useToday(timeZone);
   const [month, setMonth] = useState(calendar.currentMonth);
@@ -322,8 +331,10 @@ export function MonthCalendar({ calendar }: { calendar: PublicCalendar }) {
                     key={day}
                     className={cn(
                       "h-14 border border-sand p-0 align-top sm:h-auto sm:min-h-44",
-                      inMonth ? "bg-ivory" : "bg-linen/object-contain instead of object-cover60",
+                      !inMonth && "bg-linen/60",
+                      inMonth && !adminColorByDate.get(day) && "bg-ivory",
                     )}
+                    style={inMonth && adminColorByDate.get(day) ? { backgroundColor: `${adminColorByDate.get(day)}40` } : undefined}
                   >
                     {/* Mobile: whole cell selects the day */}
                     <button
@@ -371,15 +382,15 @@ export function MonthCalendar({ calendar }: { calendar: PublicCalendar }) {
                         );
                       })}
                       {events.length > MAX_CHIPS && (
-                        <button
-                          type="button"
-                          onClick={() => openDayList(day)}
-                          className="px-1.5 text-left font-sans text-[0.6875rem] font-semibold text-gold-ink hover:text-ember"
-                        >
-                          +{events.length - MAX_CHIPS} more
-                        </button>
-                      )}
-                    </div>
+                          <button
+                            type="button"
+                            onClick={() => openDayList(day)}
+                            className="px-1.5 text-left font-sans text-[0.6875rem] font-semibold text-gold-ink hover:text-ember"
+                          >
+                            +{events.length - MAX_CHIPS} more
+                          </button>
+                        )}
+                      </div>
                   </td>
                 );
               })}

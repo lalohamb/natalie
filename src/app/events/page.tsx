@@ -21,7 +21,7 @@ export const metadata: Metadata = {
   openGraph: { url: "/events" },
 };
 
-async function EventsCalendar() {
+async function EventsCalendar({ adminEvents }: { adminEvents: { eventDate?: string; color?: string }[] }) {
   const calendar = await getPublicCalendar();
 
   if (!calendar) {
@@ -47,7 +47,7 @@ async function EventsCalendar() {
   // `calendar.currentMonth` is already the current month in the calendar's own time zone.
   return (
     <div className="rounded-sm bg-linen p-4 sm:p-6">
-      <MonthCalendar calendar={calendar} />
+      <MonthCalendar calendar={calendar} adminEvents={adminEvents} />
     </div>
   );
 }
@@ -107,7 +107,7 @@ export default async function EventsPage() {
           <div className={publishedEvents.length > 0 ? "grid gap-8 lg:grid-cols-[1fr_320px] lg:items-start" : ""}>
             {/* Calendar */}
             <Suspense>
-              <EventsCalendar />
+              <EventsCalendar adminEvents={publishedEvents} />
             </Suspense>
 
             {/* Featured events sidebar */}
