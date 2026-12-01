@@ -296,7 +296,7 @@ export function MonthCalendar({ calendar }: { calendar: PublicCalendar }) {
                   <td
                     key={day}
                     className={cn(
-                      "h-14 border border-sand p-0 align-top sm:h-32",
+                      "h-14 border border-sand p-0 align-top sm:h-auto sm:min-h-32",
                       inMonth ? "bg-ivory" : "bg-linen/60",
                     )}
                   >
@@ -322,7 +322,7 @@ export function MonthCalendar({ calendar }: { calendar: PublicCalendar }) {
                     </button>
 
                     {/* Desktop: chips */}
-                    <div className="hidden h-full flex-col gap-1 p-1.5 sm:flex">
+                    <div className="hidden flex-col gap-1 p-1.5 sm:flex">
                       <DayNumber value={dayNumber} today={isToday} muted={!inMonth} />
                       {events.slice(0, MAX_CHIPS).map((event) => {
                         const time = chipTime(event, day, timeZone);
@@ -333,7 +333,7 @@ export function MonthCalendar({ calendar }: { calendar: PublicCalendar }) {
                             onClick={() => openDetails(event)}
                             title={event.title}
                             className={cn(
-                              "w-full truncate rounded-[2px] px-1.5 py-1 text-left font-sans text-[0.6875rem] leading-tight transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-gold",
+                              "w-full rounded-[2px] px-1.5 py-1 text-left font-sans text-[0.6875rem] leading-tight transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-gold",
                               event.allDay
                                 ? "bg-forest text-ivory hover:bg-forest/85"
                                 : "border-l-2 border-ember bg-ember/10 text-espresso hover:bg-ember/20",
