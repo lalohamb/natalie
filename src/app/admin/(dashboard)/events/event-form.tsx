@@ -162,9 +162,9 @@ export function EventForm({ event, files: initialFiles }: { event?: AdminEvent; 
           />
         </Field>
 
-        <Field label="Event date" htmlFor="eventDate" hint="Event is automatically hidden after this date. Leave blank to show indefinitely.">
+        <Field label="Event date" htmlFor="eventDate" error={errors.eventDate}>
           <input
-            id="eventDate" name="eventDate" type="date" defaultValue={event?.eventDate ?? ""}
+            id="eventDate" name="eventDate" type="date" defaultValue={event?.eventDate ?? ""} required
             className={`${adminInput} max-w-xs`}
             onChange={(e) => setEventDate(e.target.value)}
           />
@@ -184,7 +184,7 @@ export function EventForm({ event, files: initialFiles }: { event?: AdminEvent; 
         <Field label="Description" htmlFor="description" hint="Full description. Separate paragraphs with a blank line." error={errors.description}>
           <textarea
             ref={descriptionRef}
-            id="description" name="description" defaultValue={event?.description} rows={6}
+            id="description" name="description" defaultValue={event?.description} rows={6} required
             className={adminInput}
             onChange={(e) => setDescription(e.target.value)}
           />

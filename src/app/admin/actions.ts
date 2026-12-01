@@ -735,7 +735,7 @@ export async function saveLegal(_prev: FormState, formData: FormData): Promise<F
 
 const eventFormSchema = z.object({
   title: z.string().trim().min(1, "Title is required.").max(160),
-  description: z.string().trim(),
+  description: z.string().trim().min(1, "Description is required."),
   imageUrl: z.string().trim().optional(),
   imageAlt: z.string().trim().max(300).optional(),
   imagePosition: z.string().trim().optional(),
@@ -744,7 +744,7 @@ const eventFormSchema = z.object({
   stripeProductId: z.string().trim().optional(),
   stripePriceId: z.string().trim().optional(),
   registrationLabel: z.string().trim().max(60).optional(),
-  eventDate: z.string().trim().optional(),
+  eventDate: z.string().trim().min(1, "Event date is required."),
   published: z.boolean(),
 });
 
@@ -769,7 +769,7 @@ export async function saveEvent(id: string | null, _prev: FormState, formData: F
     stripeProductId: String(formData.get("stripeProductId") ?? "") || undefined,
     stripePriceId: String(formData.get("stripePriceId") ?? "") || undefined,
     registrationLabel: String(formData.get("registrationLabel") ?? "") || undefined,
-    eventDate: String(formData.get("eventDate") ?? "") || undefined,
+    eventDate: String(formData.get("eventDate") ?? ""),
     published: formData.get("published") === "on",
   });
 

@@ -59,10 +59,10 @@ function applyTone(emoji: string, tone: string) {
   return emoji + tone;
 }
 
-export function EmojiPicker({ onPick }: { onPick: (emoji: string) => void }) {
+export function EmojiPicker({ onPick, defaultTone = "" }: { onPick: (emoji: string) => void; defaultTone?: string }) {
   const [open, setOpen] = useState(false);
   const [category, setCategory] = useState(0);
-  const [tone, setTone] = useState("");
+  const [tone, setTone] = useState(defaultTone);
 
   return (
     <div>
