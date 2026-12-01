@@ -1,18 +1,48 @@
 {
   "events": [
     {
-      "id": "ev-531b1fae",
+      "id": "ev-b9ede826",
       "title": "The Repair Room Ministry Gathering & Book Signing",
       "description": "The Repair Room Ministry Gathering & Book Signing",
-      "imageUrl": "/media-files/483-4833698-new-york-life-logo-png-transparent-png.png",
+      "imageUrl": "/media-files/the-repair-room-gathering.png",
+      "imagePosition": "center",
       "stripeProductId": "prod_VhtYVyZfzHooKr",
       "stripePriceId": "price_1UgTlsHHr5ADDVu6QckyiAbv",
       "priceCents": 4000,
-      "registrationLabel": "buy now",
+      "eventDate": "2027-01-30",
       "published": true,
       "displayOrder": 1,
-      "createdAt": "2026-12-01T18:33:04.623Z",
-      "eventDate": "2027-01-30"
+      "createdAt": "2026-12-01T19:49:19.504Z"
+    },
+    {
+      "id": "ev-6d62c48e",
+      "title": "The Repair Room Ministry Gathering & Book Signing",
+      "description": "The Repair Room Ministry Gathering & Book Signing",
+      "imageUrl": "/media-files/02cc1957-36ea-4066-aca2-5400dc16fae2.png",
+      "imagePosition": "left",
+      "imageFit": "contain",
+      "stripeProductId": "prod_VhtYVyZfzHooKr",
+      "stripePriceId": "price_1UgTlsHHr5ADDVu6QckyiAbv",
+      "priceCents": 4000,
+      "eventDate": "2027-01-30",
+      "published": true,
+      "displayOrder": 2,
+      "createdAt": "2026-12-01T19:50:19.604Z"
+    },
+    {
+      "id": "ev-4832d41d",
+      "title": "test",
+      "description": "test",
+      "imageUrl": "/media-files/4vf4p9yu9eui4xtozcoxrs-821-80-jpg.webp",
+      "imagePosition": "center",
+      "imageFit": "cover",
+      "stripeProductId": "prod_VhtYVyZfzHooKr",
+      "stripePriceId": "price_1UgTlsHHr5ADDVu6QckyiAbv",
+      "priceCents": 4000,
+      "eventDate": "2027-01-30",
+      "published": true,
+      "displayOrder": 3,
+      "createdAt": "2026-12-01T20:10:47.671Z"
     }
   ]
 }

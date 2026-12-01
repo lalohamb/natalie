@@ -128,8 +128,8 @@ export default async function EventsPage() {
                         <img
                           src={event.imageUrl}
                           alt={event.imageAlt ?? event.title}
-                          className="aspect-video w-full object-cover"
-                          style={{ objectPosition: event.imagePosition ?? "center" }}
+                          className="aspect-video w-full"
+                          style={{ objectFit: event.imageFit ?? "cover", objectPosition: event.imagePosition ?? "center" }}
                         />
                       )}
                       <div className="flex flex-col gap-2 p-4">

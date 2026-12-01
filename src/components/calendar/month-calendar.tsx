@@ -297,7 +297,7 @@ export function MonthCalendar({ calendar }: { calendar: PublicCalendar }) {
                     key={day}
                     className={cn(
                       "h-14 border border-sand p-0 align-top sm:h-auto sm:min-h-44",
-                      inMonth ? "bg-ivory" : "bg-linen/60",
+                      inMonth ? "bg-ivory" : "bg-linen/object-contain instead of object-cover60",
                     )}
                   >
                     {/* Mobile: whole cell selects the day */}
