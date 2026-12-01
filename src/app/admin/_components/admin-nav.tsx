@@ -20,7 +20,7 @@ const items = [
   { href: "/admin/donations", label: "Donations" },
   { href: "/admin/book-sales", label: "Book Sales" },
   { href: "/admin/integrations", label: "Integrations" },
-] as const;
+] satisfies { href: string; label: string }[];
 
 /** Active state comes from the URL, so this reads `usePathname()` behind a Suspense boundary. */
 export function AdminNav() {
