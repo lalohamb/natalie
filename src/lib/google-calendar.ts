@@ -302,6 +302,7 @@ type GoogleEvent = {
   description?: string;
   location?: string;
   visibility?: string;
+  colorId?: string;
   start?: { date?: string; dateTime?: string };
   end?: { date?: string; dateTime?: string };
 };
@@ -369,6 +370,7 @@ export async function getPublicCalendar(): Promise<PublicCalendar | null> {
           title: item.summary?.trim() || "Event",
           description: item.description ? htmlToText(item.description).slice(0, 2000) || undefined : undefined,
           location: item.location?.trim() || undefined,
+          colorId: item.colorId,
           allDay,
           start,
           end,
@@ -442,7 +444,7 @@ export async function getUpcomingCalendarEvents(limit = 3): Promise<{ timeZone: 
       const start = item.start?.date ?? item.start?.dateTime;
       const end = item.end?.date ?? item.end?.dateTime ?? start;
       if (!start || !end) return [];
-      return [{ id: item.id, title: item.summary?.trim() || "Event", description: item.description ? htmlToText(item.description).slice(0, 2000) || undefined : undefined, location: item.location?.trim() || undefined, allDay, start, end }];
+      return [{ id: item.id, title: item.summary?.trim() || "Event", description: item.description ? htmlToText(item.description).slice(0, 2000) || undefined : undefined, location: item.location?.trim() || undefined, colorId: item.colorId, allDay, start, end }];
     });
 
     const calendar: PublicCalendar = { timeZone, events, rangeStart, rangeEnd, currentMonth };

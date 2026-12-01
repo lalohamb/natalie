@@ -167,6 +167,8 @@ export type CalendarEvent = {
   start: string;
   /** All-day: exclusive "YYYY-MM-DD". Timed: ISO 8601 instant. */
   end: string;
+  /** Google Calendar color id (1–11). */
+  colorId?: string;
 };
 
 export type PublicCalendar = {

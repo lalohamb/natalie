@@ -15,6 +15,31 @@ import { cn } from "@/lib/cn";
 const WEEKDAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 const MAX_CHIPS = 3;
 
+// Google Calendar event color palette (colorId 1–11)
+// https://developers.google.com/calendar/api/v3/reference/colors
+const GOOGLE_COLORS: Record<string, { bg: string; text: string; border: string }> = {
+  "1":  { bg: "bg-[#a4bdfc]",  text: "text-[#1a1a2e]", border: "border-[#a4bdfc]" },  // Lavender
+  "2":  { bg: "bg-[#7ae7bf]",  text: "text-[#1a1a2e]", border: "border-[#7ae7bf]" },  // Sage
+  "3":  { bg: "bg-[#dbadff]",  text: "text-[#1a1a2e]", border: "border-[#dbadff]" },  // Grape
+  "4":  { bg: "bg-[#ff887c]",  text: "text-[#1a1a2e]", border: "border-[#ff887c]" },  // Flamingo
+  "5":  { bg: "bg-[#fbd75b]",  text: "text-[#1a1a2e]", border: "border-[#fbd75b]" },  // Banana
+  "6":  { bg: "bg-[#ffb878]",  text: "text-[#1a1a2e]", border: "border-[#ffb878]" },  // Tangerine
+  "7":  { bg: "bg-[#46d6db]",  text: "text-[#1a1a2e]", border: "border-[#46d6db]" },  // Peacock
+  "8":  { bg: "bg-[#e1e1e1]",  text: "text-[#1a1a2e]", border: "border-[#e1e1e1]" },  // Graphite
+  "9":  { bg: "bg-[#5484ed]",  text: "text-ivory",      border: "border-[#5484ed]" },  // Blueberry
+  "10": { bg: "bg-[#51b749]",  text: "text-ivory",      border: "border-[#51b749]" },  // Basil
+  "11": { bg: "bg-[#dc2127]",  text: "text-ivory",      border: "border-[#dc2127]" },  // Tomato
+};
+
+// Default colors when no colorId is set
+const DEFAULT_ALLDAY  = { bg: "bg-forest",    text: "text-ivory",   border: "border-forest" };
+const DEFAULT_TIMED   = { bg: "bg-ember/10",  text: "text-espresso", border: "border-ember" };
+
+function chipColors(event: CalendarEvent) {
+  if (event.colorId && GOOGLE_COLORS[event.colorId]) return GOOGLE_COLORS[event.colorId];
+  return event.allDay ? DEFAULT_ALLDAY : DEFAULT_TIMED;
+}
+
 // ── Date helpers ("YYYY-MM-DD" / "YYYY-MM" strings, UTC-based arithmetic) ──
 
 const ymdParts = (ymd: string) => ymd.split("-").map(Number);
@@ -315,7 +340,7 @@ export function MonthCalendar({ calendar }: { calendar: PublicCalendar }) {
                       {events.length > 0 && (
                         <span aria-hidden className="flex gap-0.5">
                           {events.slice(0, 3).map((e) => (
-                            <span key={e.id} className={cn("size-1.5 rounded-full", e.allDay ? "bg-forest" : "bg-ember")} />
+                            <span key={e.id} className={cn("size-1.5 rounded-full", chipColors(e).bg)} />
                           ))}
                         </span>
                       )}
@@ -326,6 +351,7 @@ export function MonthCalendar({ calendar }: { calendar: PublicCalendar }) {
                       <DayNumber value={dayNumber} today={isToday} muted={!inMonth} />
                       {events.slice(0, MAX_CHIPS).map((event) => {
                         const time = chipTime(event, day, timeZone);
+                        const colors = chipColors(event);
                         return (
                           <button
                             key={event.id}
@@ -334,9 +360,8 @@ export function MonthCalendar({ calendar }: { calendar: PublicCalendar }) {
                             title={event.title}
                             className={cn(
                               "w-full rounded-[2px] px-1.5 py-1 text-left font-sans text-xs leading-tight transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-gold",
-                              event.allDay
-                                ? "bg-forest text-ivory hover:bg-forest/85"
-                                : "border-l-2 border-ember bg-ember/10 text-espresso hover:bg-ember/20",
+                              colors.bg, colors.text,
+                              !event.allDay && `border-l-2 ${colors.border}`,
                               !inMonth && "opacity-60",
                             )}
                           >
