@@ -138,7 +138,7 @@ export default async function EventsPage() {
                           {event.title}
                         </h3>
                         {event.eventDate && (
-                          <p className="font-sans text-xs font-semibold text-gold-ink">
+                          <p className="font-sans text-xs font-semibold text-gold-ink" style={event.color ? { color: event.color } : undefined}>
                             {new Date(`${event.eventDate}T00:00:00`).toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric", year: "numeric" })}
                           </p>
                         )}

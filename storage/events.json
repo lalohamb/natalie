@@ -13,7 +13,8 @@
       "eventDate": "2027-01-30",
       "published": true,
       "displayOrder": 1,
-      "createdAt": "2026-12-01T20:29:19.299Z"
+      "createdAt": "2026-12-01T20:29:19.299Z",
+      "color": "#16a34a"
     }
   ]
 }
