@@ -296,7 +296,7 @@ export function MonthCalendar({ calendar }: { calendar: PublicCalendar }) {
                   <td
                     key={day}
                     className={cn(
-                      "h-14 border border-sand p-0 align-top sm:h-auto sm:min-h-32",
+                      "h-14 border border-sand p-0 align-top sm:h-auto sm:min-h-44",
                       inMonth ? "bg-ivory" : "bg-linen/60",
                     )}
                   >
@@ -333,7 +333,7 @@ export function MonthCalendar({ calendar }: { calendar: PublicCalendar }) {
                             onClick={() => openDetails(event)}
                             title={event.title}
                             className={cn(
-                              "w-full rounded-[2px] px-1.5 py-1 text-left font-sans text-[0.6875rem] leading-tight transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-gold",
+                              "w-full rounded-[2px] px-1.5 py-1 text-left font-sans text-xs leading-tight transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-gold",
                               event.allDay
                                 ? "bg-forest text-ivory hover:bg-forest/85"
                                 : "border-l-2 border-ember bg-ember/10 text-espresso hover:bg-ember/20",
@@ -591,7 +591,7 @@ function DayNumber({ value, today, muted }: { value: number; today: boolean; mut
   return (
     <span
       className={cn(
-        "inline-flex size-7 shrink-0 items-center justify-center rounded-full font-sans text-xs font-semibold tabular-nums",
+        "inline-flex size-8 shrink-0 items-center justify-center rounded-full font-sans text-sm font-semibold tabular-nums",
         today ? "bg-ember text-ivory" : muted ? "text-stone/60" : "text-espresso",
       )}
     >

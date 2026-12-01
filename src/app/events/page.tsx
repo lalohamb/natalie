@@ -59,7 +59,7 @@ export default async function EventsPage() {
     <>
       {/* ── Header ── */}
       <section aria-labelledby="events-heading" className="relative border-b border-sand">
-        <div className="relative w-full aspect-[2048/768]">
+        <div className="relative w-full h-[300px] sm:h-[420px] lg:h-[500px]">
           <Image
             src="/Open Bible Overlooking Golden Cityscape.png"
             alt=""
