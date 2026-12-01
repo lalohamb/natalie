@@ -1,3 +1,19 @@
 {
-  "events": []
+  "events": [
+    {
+      "id": "ev-05b623ea",
+      "title": "The Repair Room Ministry Gathering & Book Signing",
+      "description": "The Repair Room Ministry Gathering & Book Signing",
+      "imageUrl": "/media-files/4vf4p9yu9eui4xtozcoxrs-821-80-jpg.webp",
+      "imagePosition": "center",
+      "imageFit": "cover",
+      "stripeProductId": "prod_VhtYVyZfzHooKr",
+      "stripePriceId": "price_1UgTlsHHr5ADDVu6QckyiAbv",
+      "priceCents": 4000,
+      "eventDate": "2027-01-30",
+      "published": true,
+      "displayOrder": 1,
+      "createdAt": "2026-12-01T20:29:19.299Z"
+    }
+  ]
 }
