@@ -740,6 +740,7 @@ const eventFormSchema = z.object({
   imageAlt: z.string().trim().max(300).optional(),
   imagePosition: z.string().trim().optional(),
   imageFit: z.enum(["cover", "contain"]).optional(),
+  color: z.string().trim().optional(),
   stripeProductId: z.string().trim().optional(),
   stripePriceId: z.string().trim().optional(),
   registrationLabel: z.string().trim().max(60).optional(),
@@ -764,6 +765,7 @@ export async function saveEvent(id: string | null, _prev: FormState, formData: F
     imageAlt: String(formData.get("imageAlt") ?? "") || undefined,
     imagePosition: String(formData.get("imagePosition") ?? "") || undefined,
     imageFit: (String(formData.get("imageFit") ?? "") || "cover") as "cover" | "contain",
+    color: String(formData.get("color") ?? "") || undefined,
     stripeProductId: String(formData.get("stripeProductId") ?? "") || undefined,
     stripePriceId: String(formData.get("stripePriceId") ?? "") || undefined,
     registrationLabel: String(formData.get("registrationLabel") ?? "") || undefined,
@@ -803,6 +805,7 @@ export async function saveEvent(id: string | null, _prev: FormState, formData: F
       event.imageAlt = d.imageAlt;
       event.imagePosition = d.imagePosition;
       event.imageFit = d.imageFit;
+      event.color = d.color;
       event.stripeProductId = d.stripeProductId;
       event.stripePriceId = d.stripePriceId;
       event.priceCents = priceCents;
@@ -818,6 +821,7 @@ export async function saveEvent(id: string | null, _prev: FormState, formData: F
         imageAlt: d.imageAlt,
         imagePosition: d.imagePosition,
         imageFit: d.imageFit,
+        color: d.color,
         stripeProductId: d.stripeProductId,
         stripePriceId: d.stripePriceId,
         priceCents,

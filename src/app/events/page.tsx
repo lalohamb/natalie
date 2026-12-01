@@ -122,6 +122,7 @@ export default async function EventsPage() {
                       key={event.id}
                       href={`/events/${event.id}`}
                       className="group flex flex-col overflow-hidden rounded-sm border border-sand bg-linen transition-colors hover:border-gold/60"
+                      style={event.color ? { borderTopColor: event.color, borderTopWidth: 3 } : undefined}
                     >
                       {event.imageUrl && (
                         // eslint-disable-next-line @next/next/no-img-element

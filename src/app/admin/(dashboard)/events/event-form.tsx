@@ -62,6 +62,7 @@ export function EventForm({ event, files: initialFiles }: { event?: AdminEvent; 
   const [imageUrl, setImageUrl] = useState(event?.imageUrl ?? "");
   const [imagePosition, setImagePosition] = useState(event?.imagePosition ?? "center");
   const [imageFit, setImageFit] = useState<"cover" | "contain">(event?.imageFit ?? "cover");
+  const [color, setColor] = useState(event?.color ?? "");
   const [showPreview, setShowPreview] = useState(false);
 
   // priceCents comes from Stripe — track the selected price's amount for preview
@@ -296,6 +297,35 @@ export function EventForm({ event, files: initialFiles }: { event?: AdminEvent; 
               />
             </Field>
           </div>
+        </fieldset>
+
+        <fieldset className="rounded border border-ivory/10 p-5">
+          <legend className="px-1 font-sans text-xs font-semibold text-ivory">Card accent color</legend>
+          <p className="mb-3 font-sans text-xs text-mist">Shown as a top border on the event card. Leave unset for the default gold.</p>
+          <div className="flex flex-wrap gap-2">
+            {[
+              { value: "",        label: "Default", bg: "bg-gold" },
+              { value: "#dc2626", label: "Red",     bg: "bg-[#dc2626]" },
+              { value: "#ea580c", label: "Orange",  bg: "bg-[#ea580c]" },
+              { value: "#ca8a04", label: "Yellow",  bg: "bg-[#ca8a04]" },
+              { value: "#16a34a", label: "Green",   bg: "bg-[#16a34a]" },
+              { value: "#2563eb", label: "Blue",    bg: "bg-[#2563eb]" },
+              { value: "#7c3aed", label: "Purple",  bg: "bg-[#7c3aed]" },
+              { value: "#db2777", label: "Pink",    bg: "bg-[#db2777]" },
+              { value: "#0f766e", label: "Teal",    bg: "bg-[#0f766e]" },
+            ].map(({ value, label, bg }) => (
+              <button
+                key={label}
+                type="button"
+                title={label}
+                onClick={() => setColor(value)}
+                className={`flex h-8 w-8 items-center justify-center rounded-full transition-all ${
+                  color === value ? "ring-2 ring-offset-2 ring-offset-espresso ring-ivory scale-110" : "opacity-70 hover:opacity-100"
+                } ${bg}`}
+              />
+            ))}
+          </div>
+          <input type="hidden" name="color" value={color} />
         </fieldset>
 
         <label className="flex items-start gap-2.5 font-sans text-sm text-ivory">
