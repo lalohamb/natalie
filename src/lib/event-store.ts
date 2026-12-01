@@ -63,9 +63,9 @@ export function updateEvents<T>(mutate: (events: AdminEvent[]) => T | Promise<T>
 
 export const newEventId = () => `ev-${randomUUID().slice(0, 8)}`;
 
-/** Returns true if the event should be visible today (no date set, or date is today or in the future). */
-export function isEventActive(event: AdminEvent): boolean {
+/** Returns true if the event should be visible today (no date set, or date is today or in the future).
+ * Must only be called inside a "use cache" boundary or after instant = false, as it reads the current date. */
+export function isEventActive(event: AdminEvent, today: string): boolean {
   if (!event.eventDate) return true;
-  const today = new Date().toISOString().slice(0, 10);
   return event.eventDate >= today;
 }

@@ -52,8 +52,9 @@ async function EventsCalendar() {
 }
 
 export default async function EventsPage() {
+  const today = new Date().toISOString().slice(0, 10);
   const events = await readEvents();
-  const publishedEvents = events.filter((e) => e.published && isEventActive(e));
+  const publishedEvents = events.filter((e) => e.published && isEventActive(e, today));
 
   return (
     <>
