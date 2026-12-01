@@ -10,6 +10,7 @@ import { Container } from "@/components/ui/container";
 import { Eyebrow } from "@/components/ui/eyebrow";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { getPublicCalendar } from "@/lib/google-calendar";
+import { readEvents, isEventActive } from "@/lib/event-store";
 
 export const metadata: Metadata = {
   title: "Events",
@@ -50,7 +51,10 @@ async function EventsCalendar() {
   );
 }
 
-export default function EventsPage() {
+export default async function EventsPage() {
+  const events = await readEvents();
+  const publishedEvents = events.filter((e) => e.published && isEventActive(e));
+
   return (
     <>
       {/* ── Header ── */}
@@ -87,7 +91,7 @@ export default function EventsPage() {
         </div>
       </section>
 
-      {/* ── Schedule ── */}
+      {/* ── Schedule + Featured Events ── */}
       <section className="pt-8 pb-section">
         <Container>
           <div className="mb-8 flex justify-end">
@@ -99,10 +103,58 @@ export default function EventsPage() {
               Invite Natalie
             </ButtonLink>
           </div>
-          {/* The calendar is fetched from Google; the heading above never waits on it. */}
-          <Suspense>
-            <EventsCalendar />
-          </Suspense>
+
+          <div className={publishedEvents.length > 0 ? "grid gap-8 lg:grid-cols-[1fr_320px] lg:items-start" : ""}>
+            {/* Calendar */}
+            <Suspense>
+              <EventsCalendar />
+            </Suspense>
+
+            {/* Featured events sidebar */}
+            {publishedEvents.length > 0 && (
+              <aside aria-labelledby="featured-events-heading">
+                <h2 id="featured-events-heading" className="mb-4 font-sans text-xs font-semibold tracking-[0.14em] text-gold-ink uppercase">
+                  Featured Events
+                </h2>
+                <div className="flex flex-col gap-4">
+                  {publishedEvents.map((event) => (
+                    <Link
+                      key={event.id}
+                      href={`/events/${event.id}`}
+                      className="group flex flex-col overflow-hidden rounded-sm border border-sand bg-linen transition-colors hover:border-gold/60"
+                    >
+                      {event.imageUrl && (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img
+                          src={event.imageUrl}
+                          alt={event.imageAlt ?? event.title}
+                          className="aspect-video w-full object-cover"
+                        />
+                      )}
+                      <div className="flex flex-col gap-2 p-4">
+                        <h3 className="font-display text-lg font-medium text-espresso leading-snug group-hover:text-ember transition-colors">
+                          {event.title}
+                        </h3>
+                        {event.description && (
+                          <p className="line-clamp-2 text-xs text-stone">{event.description}</p>
+                        )}
+                        <div className="mt-1 flex items-center justify-between gap-2">
+                          {event.priceCents !== undefined ? (
+                            <span className="font-sans text-sm font-semibold text-ember">
+                              ${(event.priceCents / 100).toFixed(2)}
+                            </span>
+                          ) : <span />}
+                          <span className="font-sans text-xs font-semibold text-gold-ink uppercase tracking-[0.08em] group-hover:text-ember transition-colors">
+                            {event.registrationLabel ?? "Learn more"} →
+                          </span>
+                        </div>
+                      </div>
+                    </Link>
+                  ))}
+                </div>
+              </aside>
+            )}
+          </div>
         </Container>
       </section>
 

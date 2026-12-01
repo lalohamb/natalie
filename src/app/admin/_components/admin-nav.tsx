@@ -9,6 +9,7 @@ const items = [
   { href: "/admin", label: "Overview" },
   { href: "/admin/about", label: "About" },
   { href: "/admin/legal", label: "Legal" },
+  { href: "/admin/events", label: "Events" },
   { href: "/admin/videos", label: "Videos" },
   { href: "/admin/files", label: "Files" },
   { href: "/admin/books", label: "Books" },

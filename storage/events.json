@@ -1,0 +1,18 @@
+{
+  "events": [
+    {
+      "id": "ev-531b1fae",
+      "title": "The Repair Room Ministry Gathering & Book Signing",
+      "description": "The Repair Room Ministry Gathering & Book Signing",
+      "imageUrl": "/media-files/483-4833698-new-york-life-logo-png-transparent-png.png",
+      "stripeProductId": "prod_VhtYVyZfzHooKr",
+      "stripePriceId": "price_1UgTlsHHr5ADDVu6QckyiAbv",
+      "priceCents": 4000,
+      "registrationLabel": "buy now",
+      "published": true,
+      "displayOrder": 1,
+      "createdAt": "2026-12-01T18:33:04.623Z",
+      "eventDate": "2027-01-30"
+    }
+  ]
+}

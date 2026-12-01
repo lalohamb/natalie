@@ -48,6 +48,7 @@ import {
 import { BOOKS_CACHE_TAG } from "@/lib/book-content";
 import { readAbout, updateAbout, ABOUT_CACHE_TAG } from "@/lib/about-store";
 import { updateLegal, LEGAL_CACHE_TAG } from "@/lib/legal-store";
+import { readEvents, updateEvents, newEventId, EVENTS_CACHE_TAG } from "@/lib/event-store";
 import { readCourses, updateCourses, newCourseSlug, COURSE_STATUSES } from "@/lib/course-store";
 import { COURSES_CACHE_TAG } from "@/lib/course-content";
 
@@ -726,6 +727,126 @@ export async function saveLegal(_prev: FormState, formData: FormData): Promise<F
   updateTag(LEGAL_CACHE_TAG);
   revalidatePath(`/${doc === "privacy" ? "privacy" : "terms"}`, "layout");
   return { status: "success", message: "Saved." };
+}
+
+// ---------------------------------------------------------------------------
+// Events
+// ---------------------------------------------------------------------------
+
+const eventFormSchema = z.object({
+  title: z.string().trim().min(1, "Title is required.").max(160),
+  description: z.string().trim(),
+  imageUrl: z.string().trim().optional(),
+  imageAlt: z.string().trim().max(300).optional(),
+  stripeProductId: z.string().trim().optional(),
+  stripePriceId: z.string().trim().optional(),
+  registrationLabel: z.string().trim().max(60).optional(),
+  eventDate: z.string().trim().optional(),
+  published: z.boolean(),
+});
+
+function eventsChanged() {
+  updateTag(EVENTS_CACHE_TAG);
+  revalidatePath("/events", "layout");
+  refresh();
+}
+
+export async function saveEvent(id: string | null, _prev: FormState, formData: FormData): Promise<FormState> {
+  await requireAdmin();
+  if (isReadOnly()) return { status: "error", message: "The admin is read-only in this environment." };
+
+  const parsed = eventFormSchema.safeParse({
+    title: String(formData.get("title") ?? ""),
+    description: String(formData.get("description") ?? ""),
+    imageUrl: String(formData.get("imageUrl") ?? "") || undefined,
+    imageAlt: String(formData.get("imageAlt") ?? "") || undefined,
+    stripeProductId: String(formData.get("stripeProductId") ?? "") || undefined,
+    stripePriceId: String(formData.get("stripePriceId") ?? "") || undefined,
+    registrationLabel: String(formData.get("registrationLabel") ?? "") || undefined,
+    eventDate: String(formData.get("eventDate") ?? "") || undefined,
+    published: formData.get("published") === "on",
+  });
+
+  if (!parsed.success) {
+    const fieldErrors: Partial<Record<string, string>> = {};
+    for (const issue of parsed.success ? [] : parsed.error.issues) {
+      const key = String(issue.path[0]);
+      if (!fieldErrors[key]) fieldErrors[key] = issue.message;
+    }
+    return { status: "error", message: "Please correct the errors below.", fieldErrors };
+  }
+
+  const d = parsed.data;
+
+  // Resolve priceCents from Stripe if a price is selected
+  let priceCents: number | undefined;
+  if (d.stripePriceId && process.env.STRIPE_SECRET_KEY) {
+    try {
+      const price = await getPrice(d.stripePriceId);
+      if (price?.unit_amount !== null && price?.unit_amount !== undefined) priceCents = price.unit_amount;
+    } catch {
+      // non-fatal — price display is optional
+    }
+  }
+
+  const found = await updateEvents((events) => {
+    if (id) {
+      const event = events.find((e) => e.id === id);
+      if (!event) return false;
+      event.title = d.title;
+      event.description = d.description;
+      event.imageUrl = d.imageUrl;
+      event.imageAlt = d.imageAlt;
+      event.stripeProductId = d.stripeProductId;
+      event.stripePriceId = d.stripePriceId;
+      event.priceCents = priceCents;
+      event.registrationLabel = d.registrationLabel;
+      event.eventDate = d.eventDate;
+      event.published = d.published;
+    } else {
+      events.push({
+        id: newEventId(),
+        title: d.title,
+        description: d.description,
+        imageUrl: d.imageUrl,
+        imageAlt: d.imageAlt,
+        stripeProductId: d.stripeProductId,
+        stripePriceId: d.stripePriceId,
+        priceCents,
+        registrationLabel: d.registrationLabel,
+        eventDate: d.eventDate,
+        published: d.published,
+        displayOrder: Math.max(0, ...events.map((e) => e.displayOrder)) + 1,
+        createdAt: new Date().toISOString(),
+      });
+    }
+    return true;
+  });
+
+  if (!found) return { status: "error", message: "Event not found." };
+  eventsChanged();
+  if (id) return { status: "success", message: "Event saved." };
+  redirect("/admin/events?added=1");
+}
+
+export async function deleteEvent(id: string) {
+  await requireAdmin();
+  if (isReadOnly()) return;
+  await updateEvents((events) => {
+    const i = events.findIndex((e) => e.id === id);
+    if (i >= 0) events.splice(i, 1);
+  });
+  eventsChanged();
+}
+
+export async function setEventPublished(id: string, published: boolean) {
+  await requireAdmin();
+  if (isReadOnly()) return;
+  await updateEvents((events) => {
+    const event = events.find((e) => e.id === id);
+    if (event) event.published = published;
+  });
+  eventsChanged();
 }
 
 // ---------------------------------------------------------------------------
