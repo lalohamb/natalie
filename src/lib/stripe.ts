@@ -270,3 +270,50 @@ export async function createCheckoutSession(input: {
   }
   return { ok: true, url: session.url };
 }
+
+// ---------------------------------------------------------------------------
+// Event bookings
+// ---------------------------------------------------------------------------
+
+export type EventBooking = {
+  sessionId: string;
+  eventId: string;
+  name: string | null;
+  email: string | null;
+  amountTotal: number | null;
+  currency: string | null;
+  paymentStatus: string;
+  created: number;
+};
+
+export async function listEventBookings(): Promise<{ data: EventBooking[]; truncated: boolean }> {
+  type Session = {
+    id: string;
+    created: number;
+    payment_status: string;
+    amount_total: number | null;
+    currency: string | null;
+    metadata: Record<string, string>;
+    customer_details: { name: string | null; email: string | null } | null;
+  };
+  const { data, truncated } = await listAll<Session>(
+    "/checkout/sessions",
+    "expand[]=data.customer_details",
+  );
+  return {
+    truncated,
+    data: data
+      .filter((s) => s.metadata?.book_slug?.startsWith("ev-"))
+      .map((s) => ({
+        sessionId: s.id,
+        eventId: s.metadata.book_slug,
+        name: s.customer_details?.name ?? null,
+        email: s.customer_details?.email ?? null,
+        amountTotal: s.amount_total,
+        currency: s.currency,
+        paymentStatus: s.payment_status,
+        created: s.created,
+      }))
+      .sort((a, b) => b.created - a.created),
+  };
+}
