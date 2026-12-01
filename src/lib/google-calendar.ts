@@ -386,15 +386,71 @@ export async function getPublicCalendar(): Promise<PublicCalendar | null> {
 /**
  * The next few events on the public calendar that have not finished yet, for
  * the homepage. Null when no calendar is available (the caller falls back).
- * "Now" is read inside the cache boundary, so the list is at most 5 minutes old.
+ * "Now" is read inside the cache boundary, so the list is at most 60 seconds old.
  */
 export async function getUpcomingCalendarEvents(limit = 3): Promise<{ timeZone: string; events: CalendarEvent[] } | null> {
   "use cache";
   cacheTag(CALENDAR_CACHE_TAG);
   cacheLife({ stale: 0, revalidate: 60, expire: 86_400 });
-  const calendar = await getPublicCalendar();
-  if (!calendar) return null;
-  return { timeZone: calendar.timeZone, events: upcomingEvents(calendar, new Date(), limit) };
+
+  if (!googleConfig()) {
+    const cal = await getICalCalendar();
+    if (!cal) return null;
+    return { timeZone: cal.timeZone, events: upcomingEvents(cal, new Date(), limit) };
+  }
+  const stored = await readStored();
+  if (!stored?.calendarId) {
+    const cal = await getICalCalendar();
+    if (!cal) return null;
+    return { timeZone: cal.timeZone, events: upcomingEvents(cal, new Date(), limit) };
+  }
+
+  try {
+    const now = new Date();
+    const timeMin = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - MONTHS_BEFORE - 1, 1));
+    const timeMax = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + MONTHS_AFTER + 2, 1));
+
+    const items: GoogleEvent[] = [];
+    let timeZone = "UTC";
+    let pageToken: string | undefined;
+    for (let page = 0; page < 10; page++) {
+      const data = await googleGet<{ items?: GoogleEvent[]; timeZone?: string; nextPageToken?: string }>(
+        stored,
+        `/calendars/${encodeURIComponent(stored.calendarId)}/events`,
+        {
+          singleEvents: "true",
+          orderBy: "startTime",
+          timeMin: timeMin.toISOString(),
+          timeMax: timeMax.toISOString(),
+          maxResults: "250",
+          ...(pageToken ? { pageToken } : {}),
+        },
+      );
+      items.push(...(data.items ?? []));
+      if (data.timeZone) timeZone = data.timeZone;
+      pageToken = data.nextPageToken;
+      if (!pageToken) break;
+    }
+
+    const currentMonth = monthInZone(now, timeZone);
+    const rangeStart = addMonths(currentMonth, -MONTHS_BEFORE);
+    const rangeEnd = addMonths(currentMonth, MONTHS_AFTER);
+
+    const events = items.flatMap((item): CalendarEvent[] => {
+      if (item.status === "cancelled" || item.visibility === "private" || item.visibility === "confidential") return [];
+      const allDay = !!item.start?.date;
+      const start = item.start?.date ?? item.start?.dateTime;
+      const end = item.end?.date ?? item.end?.dateTime ?? start;
+      if (!start || !end) return [];
+      return [{ id: item.id, title: item.summary?.trim() || "Event", description: item.description ? htmlToText(item.description).slice(0, 2000) || undefined : undefined, location: item.location?.trim() || undefined, allDay, start, end }];
+    });
+
+    const calendar: PublicCalendar = { timeZone, events, rangeStart, rangeEnd, currentMonth };
+    return { timeZone, events: upcomingEvents(calendar, now, limit) };
+  } catch (err) {
+    console.error("[google-calendar] getUpcomingCalendarEvents failed", err);
+    return null;
+  }
 }
 
 /** Events still to come (or under way) at `now`, soonest first. Pure — exported for tests. */

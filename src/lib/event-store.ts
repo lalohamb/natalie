@@ -51,7 +51,14 @@ export async function readEvents(): Promise<AdminEvent[]> {
 export async function readActiveEvents(): Promise<AdminEvent[]> {
   "use cache";
   cacheTag(EVENTS_CACHE_TAG);
-  const all = await readEvents();
+  let raw: string;
+  try {
+    raw = await fs.readFile(MANIFEST_PATH, "utf8");
+  } catch (err) {
+    if ((err as NodeJS.ErrnoException).code === "ENOENT") return [];
+    throw err;
+  }
+  const all = manifestSchema.parse(JSON.parse(raw)).events.sort((a, b) => a.displayOrder - b.displayOrder);
   const today = new Date().toISOString().slice(0, 10);
   return all.filter((e) => e.published && (!e.eventDate || e.eventDate >= today));
 }
