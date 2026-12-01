@@ -8,6 +8,7 @@ import type { StripePrice, StripeProduct } from "@/lib/stripe";
 import { saveEvent, getStripeProductsForPicker, type FormState } from "../../actions";
 import { adminButton, adminInput } from "../../_components/admin-ui";
 import { AdminMiniCalendar } from "./admin-mini-calendar";
+import { EmojiPicker } from "./emoji-picker";
 import { FileUploader } from "../../_components/file-uploader";
 
 const initial: FormState = { status: "idle" };
@@ -65,6 +66,8 @@ export function EventForm({ event, files: initialFiles }: { event?: AdminEvent; 
   const [imageFit, setImageFit] = useState<"cover" | "contain">(event?.imageFit ?? "cover");
   const [color, setColor] = useState(event?.color ?? "");
   const [showPreview, setShowPreview] = useState(false);
+  const titleRef = useRef<HTMLInputElement>(null);
+  const descriptionRef = useRef<HTMLTextAreaElement>(null);
 
   // priceCents comes from Stripe — track the selected price's amount for preview
   const [previewPrice, setPreviewPrice] = useState<number | undefined>(event?.priceCents);
@@ -139,9 +142,23 @@ export function EventForm({ event, files: initialFiles }: { event?: AdminEvent; 
 
         <Field label="Title" htmlFor="title" error={errors.title}>
           <input
+            ref={titleRef}
             id="title" name="title" defaultValue={event?.title} required maxLength={160}
             className={adminInput}
             onChange={(e) => setTitle(e.target.value)}
+          />
+          <EmojiPicker
+            onPick={(emoji) => {
+              const input = titleRef.current;
+              if (!input) return;
+              const start = input.selectionStart ?? input.value.length;
+              const end = input.selectionEnd ?? input.value.length;
+              const next = input.value.slice(0, start) + emoji + input.value.slice(end);
+              input.value = next;
+              setTitle(next);
+              input.focus();
+              input.setSelectionRange(start + emoji.length, start + emoji.length);
+            }}
           />
         </Field>
 
@@ -166,9 +183,23 @@ export function EventForm({ event, files: initialFiles }: { event?: AdminEvent; 
 
         <Field label="Description" htmlFor="description" hint="Full description. Separate paragraphs with a blank line." error={errors.description}>
           <textarea
+            ref={descriptionRef}
             id="description" name="description" defaultValue={event?.description} rows={6}
             className={adminInput}
             onChange={(e) => setDescription(e.target.value)}
+          />
+          <EmojiPicker
+            onPick={(emoji) => {
+              const ta = descriptionRef.current;
+              if (!ta) return;
+              const start = ta.selectionStart ?? ta.value.length;
+              const end = ta.selectionEnd ?? ta.value.length;
+              const next = ta.value.slice(0, start) + emoji + ta.value.slice(end);
+              ta.value = next;
+              setDescription(next);
+              ta.focus();
+              ta.setSelectionRange(start + emoji.length, start + emoji.length);
+            }}
           />
         </Field>
 
