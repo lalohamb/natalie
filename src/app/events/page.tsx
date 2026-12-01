@@ -10,7 +10,7 @@ import { Container } from "@/components/ui/container";
 import { Eyebrow } from "@/components/ui/eyebrow";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { getPublicCalendar } from "@/lib/google-calendar";
-import { readEvents, isEventActive } from "@/lib/event-store";
+import { readActiveEvents } from "@/lib/event-store";
 
 export const metadata: Metadata = {
   title: "Events",
@@ -52,9 +52,7 @@ async function EventsCalendar() {
 }
 
 export default async function EventsPage() {
-  const today = new Date().toISOString().slice(0, 10);
-  const events = await readEvents();
-  const publishedEvents = events.filter((e) => e.published && isEventActive(e, today));
+  const publishedEvents = await readActiveEvents();
 
   return (
     <>

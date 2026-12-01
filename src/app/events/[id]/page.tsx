@@ -1,15 +1,14 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Container } from "@/components/ui/container";
-import { readEvents, isEventActive } from "@/lib/event-store";
+import { readEvents, readActiveEvents } from "@/lib/event-store";
 
 export const instant = false;
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
   const { id } = await params;
-  const today = new Date().toISOString().slice(0, 10);
-  const events = await readEvents();
-  const event = events.find((e) => e.id === id && e.published && isEventActive(e, today));
+  const events = await readActiveEvents();
+  const event = events.find((e) => e.id === id);
   if (!event) return {};
   return {
     title: event.title,
@@ -19,9 +18,8 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
 
 export default async function EventDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const today = new Date().toISOString().slice(0, 10);
-  const events = await readEvents();
-  const event = events.find((e) => e.id === id && e.published && isEventActive(e, today));
+  const events = await readActiveEvents();
+  const event = events.find((e) => e.id === id);
   if (!event) notFound();
 
   return (
