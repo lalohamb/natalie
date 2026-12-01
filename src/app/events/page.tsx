@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+export const instant = false;
 import Image from "next/image";
 import Link from "next/link";
 import { Suspense } from "react";

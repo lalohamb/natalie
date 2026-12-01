@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+export const instant = false;
 import Image from "next/image";
 import { BookOpen, Flame, Sprout, Users, type LucideIcon } from "lucide-react";
 import { Reveal } from "@/components/motion/reveal";

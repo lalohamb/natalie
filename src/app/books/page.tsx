@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+export const instant = false;
 import Image from "next/image";
 import { BooksPageClient } from "./books-page-client";
 import { getPublishedBooks } from "@/lib/book-content";

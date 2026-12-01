@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+export const instant = false;
 import Image from "next/image";
 import { AboutTabs } from "@/components/sections/about-tabs";
 import { BookingCTA } from "@/components/sections/booking-cta";

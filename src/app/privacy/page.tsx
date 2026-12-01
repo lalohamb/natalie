@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+export const instant = false;
 import { Container } from "@/components/ui/container";
 import { getSite } from "@/lib/content";
 import { readLegal } from "@/lib/legal-store";

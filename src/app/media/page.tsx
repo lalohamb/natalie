@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+export const instant = false;
 import { getVideos } from "@/lib/video-content";
 import { MediaPageClient } from "./media-page-client";
 

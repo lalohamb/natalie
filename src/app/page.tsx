@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+export const instant = false;
 import { BiographyPreview } from "@/components/sections/biography-preview";
 import { DonationCTA } from "@/components/sections/donation-cta";
 import { FeaturedMessage } from "@/components/sections/featured-message";
