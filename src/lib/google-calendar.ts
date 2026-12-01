@@ -389,6 +389,9 @@ export async function getPublicCalendar(): Promise<PublicCalendar | null> {
  * "Now" is read inside the cache boundary, so the list is at most 5 minutes old.
  */
 export async function getUpcomingCalendarEvents(limit = 3): Promise<{ timeZone: string; events: CalendarEvent[] } | null> {
+  "use cache";
+  cacheTag(CALENDAR_CACHE_TAG);
+  cacheLife({ stale: 0, revalidate: 60, expire: 86_400 });
   const calendar = await getPublicCalendar();
   if (!calendar) return null;
   return { timeZone: calendar.timeZone, events: upcomingEvents(calendar, new Date(), limit) };
