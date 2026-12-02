@@ -35,7 +35,7 @@ export async function POST(request: NextRequest) {
   }
 
   const origin = (process.env.NEXT_PUBLIC_SITE_URL ?? request.nextUrl.origin).replace(/\/$/, "");
-  const back = (state: string) => NextResponse.redirect(`${origin}/events?checkout=${state}`, 303);
+  const back = (state: string) => NextResponse.redirect(`${origin}/events/registration-confirmed?checkout=${state}`, 303);
 
   if (!limiter.hit(clientIp(request.headers))) return back("busy");
 
@@ -48,7 +48,7 @@ export async function POST(request: NextRequest) {
   try {
     result = await createCheckoutSession({
       priceId: event.stripePriceId,
-      successUrl: `${origin}/events?checkout=success`,
+      successUrl: `${origin}/events/registration-confirmed?session_id={CHECKOUT_SESSION_ID}`,
       cancelUrl: `${origin}/events`,
       bookSlug: event.id,
       fulfilment: { shippingCountries: ["US"], automaticTax: false },
