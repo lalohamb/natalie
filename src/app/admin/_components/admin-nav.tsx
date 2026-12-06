@@ -10,17 +10,17 @@ const items = [
   { href: "/admin/about", label: "About" },
   { href: "/admin/legal", label: "Legal" },
   { href: "/admin/events", label: "Events" },
-  { href: "/admin/bookings", label: "Bookings" },
+  { href: "/admin/bookings", label: "Bookings", money: true },
   { href: "/admin/videos", label: "Videos" },
   { href: "/admin/files", label: "Files" },
   { href: "/admin/books", label: "Books" },
   { href: "/admin/courses", label: "Teachings" },
   { href: "/admin/calendar", label: "Calendar" },
   { href: "/admin/newsletter", label: "Newsletter" },
-  { href: "/admin/donations", label: "Donations" },
-  { href: "/admin/book-sales", label: "Book Sales" },
+  { href: "/admin/donations", label: "Donations", money: true },
+  { href: "/admin/book-sales", label: "Book Sales", money: true },
   { href: "/admin/integrations", label: "Integrations" },
-] satisfies { href: string; label: string }[];
+] satisfies { href: string; label: string; money?: boolean }[];
 
 /** Active state comes from the URL, so this reads `usePathname()` behind a Suspense boundary. */
 export function AdminNav() {
@@ -55,7 +55,7 @@ export function AdminNavFallback() {
 function NavList({ pathname, onNavigate }: { pathname: string | null; onNavigate?: () => void }) {
   return (
     <nav aria-label="Admin">
-      <ul className="flex gap-1 overflow-x-auto" role="list">
+      <ul className="flex gap-1 overflow-x-auto -mx-2" role="list">
         {items.map((item) => {
           const active =
             pathname !== null &&
@@ -68,7 +68,9 @@ function NavList({ pathname, onNavigate }: { pathname: string | null; onNavigate
                 aria-current={active ? "page" : undefined}
                 className={cn(
                   "inline-flex min-h-10 items-center rounded-sm px-3 font-sans text-[0.8125rem] font-semibold transition-colors",
-                  active ? "bg-ivory/10 text-ivory" : "text-mist hover:bg-ivory/5 hover:text-ivory",
+                  active
+                    ? item.money ? "bg-green-900/40 text-green-300" : "bg-ivory/10 text-ivory"
+                    : item.money ? "text-green-400 hover:bg-green-900/30 hover:text-green-300" : "text-mist hover:bg-ivory/5 hover:text-ivory",
                 )}
               >
                 {item.label}

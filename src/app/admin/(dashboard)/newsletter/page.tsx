@@ -86,7 +86,7 @@ export default async function AdminNewsletterPage({ searchParams }: PageProps<"/
         <div className="border-t border-ivory/10 px-5 py-4 flex flex-col gap-4 font-sans text-sm text-mist">
           <div>
             <p className="font-semibold text-ivory mb-1">What this page does</p>
-            <ul className="list-disc list-inside space-y-1">
+            <ul className="list-disc list-outside pl-4 space-y-1">
               <li>Shows all subscribers and their status (active, unconfirmed, unsubscribed)</li>
               <li>Lets you delete individual subscribers</li>
               <li>Exports active subscribers to CSV for use in other tools</li>
@@ -94,17 +94,18 @@ export default async function AdminNewsletterPage({ searchParams }: PageProps<"/
           </div>
           <div>
             <p className="font-semibold text-ivory mb-1">What you do in MailerLite</p>
-            <ul className="list-disc list-inside space-y-1">
+            <ul className="list-disc list-outside pl-4 space-y-1">
               <li><strong className="text-ivory">Send campaigns</strong> — go to Campaigns → Create campaign. The free plan allows up to 12,000 emails/month to 1,000 subscribers.</li>
               <li><strong className="text-ivory">Set up double opt-in</strong> — go to Settings → Double opt-in to require subscribers to confirm their email. Recommended to keep your list clean.</li>
               <li><strong className="text-ivory">Create a group</strong> — go to Subscribers → Groups → Add group. Copy the group ID into <code className="font-mono text-gold-light">MAILERLITE_GROUP_ID</code> so new sign-ups are added to it automatically.</li>
               <li><strong className="text-ivory">Design a welcome email</strong> — go to Automations → Create automation → trigger: &quot;Subscriber joins a group&quot;. Send a welcome email automatically when someone signs up.</li>
               <li><strong className="text-ivory">Unsubscribe handling</strong> — MailerLite handles this automatically. Unsubscribed contacts stay in your list but are never emailed.</li>
+              <li>Ready to go further? Browse the MailerLite <a href="https://www.mailerlite.com/automation-examples" target="_blank" rel="noopener noreferrer" className="text-gold-light underline underline-offset-4 hover:text-ivory">automation examples</a> — pre-built flows for welcome series, re-engagement, and more.</li>
             </ul>
           </div>
           <div>
             <p className="font-semibold text-ivory mb-1">Current configuration</p>
-            <ul className="list-disc list-inside space-y-1">
+            <ul className="list-disc list-outside pl-4 space-y-1">
               <li>API key: <span className="text-green-400">✓ configured</span></li>
               <li>
                 Group ID:{" "}
@@ -117,12 +118,13 @@ export default async function AdminNewsletterPage({ searchParams }: PageProps<"/
           </div>
           <div>
             <p className="font-semibold text-ivory mb-1">Free plan limits</p>
-            <ul className="list-disc list-inside space-y-1">
+            <ul className="list-disc list-outside pl-4 space-y-1">
               <li>Up to 1,000 subscribers</li>
               <li>Up to 12,000 emails per month</li>
               <li>Campaigns, automations, and landing pages are included</li>
               <li>MailerLite branding appears in emails on the free plan</li>
               <li>Upgrade at <a href="https://www.mailerlite.com/pricing" target="_blank" rel="noopener noreferrer" className="text-gold-light underline underline-offset-4 hover:text-ivory">mailerlite.com/pricing</a> to remove branding and unlock advanced features</li>
+
             </ul>
           </div>
         </div>
