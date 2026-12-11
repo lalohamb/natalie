@@ -36,7 +36,7 @@ import {
   setCalendar,
   signOut as signOutOfGoogle,
 } from "@/lib/google-calendar";
-import { deleteSubscriber as mlDeleteSubscriber } from "@/lib/mailerlite";
+import { deleteSubscriber as mlDeleteSubscriber, addSubscriberToGroup } from "@/lib/mailerlite";
 import { getPrice, listStripeProducts, listStripeProductPrices, type StripeProduct, type StripePrice } from "@/lib/stripe";
 import {
   BOOK_CATEGORIES,
@@ -393,8 +393,25 @@ export async function deleteSubscriber(id: string): Promise<void> {
   await requireAdmin();
   if (isReadOnly()) return;
   await mlDeleteSubscriber(id);
+  revalidatePath("/admin/newsletter");
   refresh();
 }
+
+export async function assignSubscriberToGroup(subscriberId: string): Promise<{ ok: boolean; message: string }> {
+  await requireAdmin();
+  const groupId = process.env.MAILERLITE_GROUP_ID?.trim();
+  if (!groupId) return { ok: false, message: "MAILERLITE_GROUP_ID is not set." };
+  try {
+    await addSubscriberToGroup(subscriberId, groupId);
+    revalidatePath("/admin/newsletter");
+    refresh();
+    return { ok: true, message: "Added to group." };
+  } catch (err) {
+    return { ok: false, message: err instanceof Error ? err.message : "Unknown error" };
+  }
+}
+
+
 
 // ---------------------------------------------------------------------------
 // Books

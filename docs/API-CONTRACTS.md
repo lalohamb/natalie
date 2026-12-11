@@ -104,10 +104,20 @@ Auth: `Authorization: Bearer MAILERLITE_API_KEY`. Enabled when
 | Call | Where | Used by |
 |---|---|---|
 | `POST /subscribers` body `{ "email": "…" }`, plus `"groups": ["<id>"]` when `MAILERLITE_GROUP_ID` is set | `src/lib/newsletter.ts` | Public newsletter form |
-| `GET /subscribers?limit=0` (reads `meta.aggregations`) | `src/lib/mailerlite.ts` `getStats()` | `/admin/newsletter` |
-| `GET /groups?limit=100` | `listGroups()` | `/admin/newsletter` |
-| `GET /subscribers?limit=25&page=N&sort=-subscribed_at` | `listSubscribers()` | `/admin/newsletter` |
+| `GET /subscribers?limit=0` → `{ total }` (top-level, not `meta.aggregations`) | `src/lib/mailerlite.ts` `getStats()` | `/admin/newsletter` stats cards |
+| `GET /subscribers?limit=0&filter[status]=<s>` → `{ total }` × 5 statuses in parallel | `getStats()` | `/admin/newsletter` stats cards |
+| `GET /groups?limit=100` → page-based meta (`meta.total`, `meta.last_page`) | `listGroups()` | `/admin/newsletter` |
+| `GET /subscribers?limit=25&cursor=<c>&sort=-subscribed_at[&filter[status]=s][&filter[email]=q]` → cursor-based meta (`meta.next_cursor`, `meta.prev_cursor`) | `listSubscribers()` | `/admin/newsletter` subscriber table |
+| `GET /groups/{id}/subscribers?limit=25&cursor=<c>` | `listSubscribers()` with `groupId` | `/admin/newsletter` group drill-down |
 | `DELETE /subscribers/{id}` (404 tolerated) | `deleteSubscriber()` | `/admin/newsletter` |
+| `POST /subscribers/{id}/groups/{groupId}` | `addSubscriberToGroup()` | `/admin/newsletter` add-to-group button (active subscribers only) |
+
+**Live-verified API shapes (verified against live account):**
+- `GET /subscribers?limit=0` → `{ "total": N }` at top level. `meta.aggregations` does **not** exist.
+- `GET /subscribers?limit=N` → cursor-based pagination: `meta.next_cursor`, `meta.prev_cursor`. `meta.total` and `meta.last_page` do **not** exist.
+- `GET /groups` → page-based pagination: `meta.total`, `meta.last_page` (different from subscribers).
+- `POST /subscribers/{id}/confirmation-email` → **does not exist** (404). Resending confirmation emails is not available via the API; use the MailerLite dashboard.
+- Only `active` subscribers can be added to a group; `bounced` and `unconfirmed` are rejected.
 
 Normalization (the boundary): `subscribeToNewsletter()` returns
 `SubscribeResult = "subscribed" | "already-subscribed" | "not-configured" | "error"`:
@@ -123,10 +133,7 @@ Application code above this boundary must not depend on MailerLite's shapes.
 (The admin page consumes `MLSubscriber`/`MLGroup`/`MLStats` from
 `src/lib/mailerlite.ts` directly — acceptable for an admin-only view.)
 
-Live verified: **NO**. The subscribe mapping has a contract test on
-documented-shape fixtures (`tests/contract/newsletter-provider.spec.ts`); the
-`meta.aggregations` stats shape and `meta.last_page` pagination are untested.
-G-28. ⚠️ UNVERIFIED: account double-opt-in setting (G-51).
+Live verified: **PARTIAL**. Subscribe mapping has a contract test on documented-shape fixtures. API pagination and stats shapes live-verified against the account on 2026-12-11 (see above). ⚠️ Contract test fixtures still reflect old `meta.aggregations` / `meta.last_page` shapes — update needed (G-28).
 
 ---
 

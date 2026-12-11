@@ -3,7 +3,12 @@ import Link from "next/link";
 import { requireAdmin } from "@/lib/admin-auth";
 import { getStats, listGroups, listSubscribers } from "@/lib/mailerlite";
 import { AdminPageHeader, StatusPill } from "../../_components/admin-ui";
-import { DeleteSubscriberButton } from "./newsletter-controls";
+import {
+  GuidancePanel,
+  SubscriberFilters,
+  DeleteSubscriberButton,
+  AddToGroupButton,
+} from "./newsletter-controls";
 
 export const metadata: Metadata = { title: "Newsletter" };
 export const instant = false;
@@ -20,7 +25,11 @@ export default async function AdminNewsletterPage({ searchParams }: PageProps<"/
   await requireAdmin();
 
   const params = await searchParams;
-  const page = Math.max(1, Number(params.page) || 1);
+  const cursor = typeof params.cursor === "string" ? params.cursor : undefined;
+  const prevCursor = typeof params.prev === "string" ? params.prev : undefined;
+  const statusFilter = typeof params.status === "string" ? params.status : "";
+  const searchFilter = typeof params.search === "string" ? params.search : "";
+  const groupFilter = typeof params.group === "string" ? params.group : "";
 
   const configured = !!process.env.MAILERLITE_API_KEY;
   if (!configured) {
@@ -37,15 +46,20 @@ export default async function AdminNewsletterPage({ searchParams }: PageProps<"/
   let error: string | null = null;
   let stats = { total: 0, active: 0, unsubscribed: 0, unconfirmed: 0, bounced: 0, junk: 0 };
   let groups: Awaited<ReturnType<typeof listGroups>> = [];
-  let subscribers: Awaited<ReturnType<typeof listSubscribers>> = { data: [], total: 0, lastPage: 1 };
+  let subscribers: Awaited<ReturnType<typeof listSubscribers>> = { data: [], nextCursor: null, prevCursor: null };
 
   try {
-    [stats, groups, subscribers] = await Promise.all([getStats(), listGroups(), listSubscribers(page)]);
+    [stats, groups, subscribers] = await Promise.all([
+      getStats(),
+      listGroups(),
+      listSubscribers(cursor, 25, statusFilter || undefined, searchFilter || undefined, groupFilter || undefined),
+    ]);
   } catch (err) {
     error = err instanceof Error ? err.message : "Unknown error";
   }
 
-  const groupId = process.env.MAILERLITE_GROUP_ID;
+  const groupId = process.env.MAILERLITE_GROUP_ID?.trim();
+  const activeGroup = groups.find((g) => g.id === groupId);
 
   return (
     <>
@@ -78,18 +92,18 @@ export default async function AdminNewsletterPage({ searchParams }: PageProps<"/
         </p>
       )}
 
-      {/* Guidance panel */}
-      <details className="mb-8 rounded border border-ivory/10 bg-ivory/5">
-        <summary className="cursor-pointer px-5 py-4 font-sans text-sm font-semibold text-ivory select-none">
-          How to use MailerLite (free plan) ▾
-        </summary>
-        <div className="border-t border-ivory/10 px-5 py-4 flex flex-col gap-4 font-sans text-sm text-mist">
+      {/* Guidance panel — collapses state saved in localStorage */}
+      <GuidancePanel>
+        <div className="px-5 py-4 flex flex-col gap-4 font-sans text-sm text-mist">
           <div>
             <p className="font-semibold text-ivory mb-1">What this page does</p>
             <ul className="list-disc list-outside pl-4 space-y-1">
               <li>Shows all subscribers and their status (active, unconfirmed, unsubscribed)</li>
-              <li>Lets you delete individual subscribers</li>
-              <li>Exports active subscribers to CSV for use in other tools</li>
+              <li>Filter by status or search by email</li>
+              <li>Assign existing subscribers to the active group with the <strong className="text-ivory">+</strong> button</li>
+              <li>Resend confirmation email to unconfirmed subscribers with the envelope button</li>
+              <li>Delete individual subscribers</li>
+              <li>Export active subscribers to CSV</li>
             </ul>
           </div>
           <div>
@@ -100,7 +114,7 @@ export default async function AdminNewsletterPage({ searchParams }: PageProps<"/
               <li><strong className="text-ivory">Create a group</strong> — go to Subscribers → Groups → Add group. Copy the group ID into <code className="font-mono text-gold-light">MAILERLITE_GROUP_ID</code> so new sign-ups are added to it automatically.</li>
               <li><strong className="text-ivory">Design a welcome email</strong> — go to Automations → Create automation → trigger: &quot;Subscriber joins a group&quot;. Send a welcome email automatically when someone signs up.</li>
               <li><strong className="text-ivory">Unsubscribe handling</strong> — MailerLite handles this automatically. Unsubscribed contacts stay in your list but are never emailed.</li>
-              <li>Ready to go further? Browse the MailerLite <a href="https://www.mailerlite.com/automation-examples" target="_blank" rel="noopener noreferrer" className="text-gold-light underline underline-offset-4 hover:text-ivory">automation examples</a> — pre-built flows for welcome series, re-engagement, and more.</li>
+              <li>Ready to go further? Browse the MailerLite <a href="https://www.mailerlite.com/automation-examples" target="_blank" rel="noopener noreferrer" className="text-gold-light underline underline-offset-4 hover:text-ivory">automation examples</a>.</li>
             </ul>
           </div>
           <div>
@@ -110,7 +124,7 @@ export default async function AdminNewsletterPage({ searchParams }: PageProps<"/
               <li>
                 Group ID:{" "}
                 {groupId
-                  ? <><span className="text-green-400">✓</span> <code className="font-mono text-gold-light">{groupId}</code> — new sign-ups are added to this group</>
+                  ? <><span className="text-green-400">✓</span> <code className="font-mono text-gold-light">{groupId}</code>{activeGroup ? ` — "${activeGroup.name}" (${activeGroup.active_count} active)` : " — new sign-ups are added to this group"}</>
                   : <span className="text-amber-400">○ not set — new sign-ups are added to the account but no group. Set <code className="font-mono">MAILERLITE_GROUP_ID</code> to fix this.</span>
                 }
               </li>
@@ -119,16 +133,14 @@ export default async function AdminNewsletterPage({ searchParams }: PageProps<"/
           <div>
             <p className="font-semibold text-ivory mb-1">Free plan limits</p>
             <ul className="list-disc list-outside pl-4 space-y-1">
-              <li>Up to 1,000 subscribers</li>
-              <li>Up to 12,000 emails per month</li>
-              <li>Campaigns, automations, and landing pages are included</li>
-              <li>MailerLite branding appears in emails on the free plan</li>
-              <li>Upgrade at <a href="https://www.mailerlite.com/pricing" target="_blank" rel="noopener noreferrer" className="text-gold-light underline underline-offset-4 hover:text-ivory">mailerlite.com/pricing</a> to remove branding and unlock advanced features</li>
-
+              <li>Up to 1,000 subscribers and 12,000 emails/month</li>
+              <li>Campaigns, automations, and landing pages included</li>
+              <li>MailerLite branding in emails on the free plan</li>
+              <li>Upgrade at <a href="https://www.mailerlite.com/pricing" target="_blank" rel="noopener noreferrer" className="text-gold-light underline underline-offset-4 hover:text-ivory">mailerlite.com/pricing</a></li>
             </ul>
           </div>
         </div>
-      </details>
+      </GuidancePanel>
 
       {/* Stats */}
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
@@ -145,27 +157,49 @@ export default async function AdminNewsletterPage({ searchParams }: PageProps<"/
         <section className="mt-8">
           <h2 className="mb-3 font-sans text-sm font-semibold text-ivory">Groups</h2>
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {groups.map((g) => (
-              <div key={g.id} className="flex items-center justify-between rounded border border-ivory/10 bg-ivory/5 px-4 py-3">
-                <div>
-                  <span className="font-sans text-sm text-ivory">{g.name}</span>
-                  <p className="font-mono text-[0.65rem] text-mist mt-0.5">{g.id}{groupId === g.id ? " — active sign-up group" : ""}</p>
-                </div>
-                <span className="font-sans text-sm font-semibold text-gold-light">{g.active_count.toLocaleString()} active</span>
-              </div>
-            ))}
+            {groups.map((g) => {
+              const isActive = groupFilter === g.id;
+              return (
+                <Link
+                  key={g.id}
+                  href={isActive ? "/admin/newsletter" : `/admin/newsletter?group=${g.id}`}
+                  className={`flex items-start justify-between rounded border px-4 py-3 transition-colors hover:bg-ivory/10 ${
+                    isActive ? "border-gold-light/50 bg-gold/10" : "border-ivory/10 bg-ivory/5"
+                  }`}
+                >
+                  <div>
+                    <span className="font-sans text-sm text-ivory">{g.name}</span>
+                    {groupId === g.id && (
+                      <span className="ml-2 font-sans text-[0.6rem] text-gold-light uppercase tracking-wide">active sign-up</span>
+                    )}
+                    <p className="font-mono text-[0.65rem] text-mist mt-0.5">{g.id}</p>
+                    <div className="mt-1 flex gap-3 font-sans text-[0.65rem] text-mist">
+                      {g.unconfirmed_count > 0 && <span>{g.unconfirmed_count} unconfirmed</span>}
+                      {g.unsubscribed_count > 0 && <span>{g.unsubscribed_count} unsubscribed</span>}
+                      {g.bounced_count > 0 && <span>{g.bounced_count} bounced</span>}
+                    </div>
+                  </div>
+                  <span className="font-sans text-sm font-semibold text-gold-light shrink-0">{g.active_count.toLocaleString()} active</span>
+                </Link>
+              );
+            })}
           </div>
+          {groupFilter && (
+            <p className="mt-2 font-sans text-xs text-mist">
+              Showing subscribers in <span className="text-ivory">{groups.find(g => g.id === groupFilter)?.name}</span> —{" "}
+              <Link href="/admin/newsletter" className="text-gold-light underline underline-offset-4 hover:text-ivory">view all</Link>
+            </p>
+          )}
         </section>
       )}
 
       {/* Subscribers table */}
       <section className="mt-8">
         <h2 className="mb-3 font-sans text-sm font-semibold text-ivory">
-          Subscribers{" "}
-          <span className="font-normal text-mist">
-            (page {page} of {subscribers.lastPage})
-          </span>
+          Subscribers
         </h2>
+
+        <SubscriberFilters status={statusFilter} search={searchFilter} />
 
         {subscribers.data.length === 0 ? (
           <p className="font-sans text-sm text-mist">No subscribers found.</p>
@@ -175,50 +209,57 @@ export default async function AdminNewsletterPage({ searchParams }: PageProps<"/
               <thead>
                 <tr className="border-b border-ivory/10 text-left">
                   <th className="px-4 py-3 text-xs font-semibold uppercase tracking-[0.1em] text-mist">Email</th>
+                  <th className="px-4 py-3 text-xs font-semibold uppercase tracking-[0.1em] text-mist">Name</th>
                   <th className="px-4 py-3 text-xs font-semibold uppercase tracking-[0.1em] text-mist">Status</th>
                   <th className="px-4 py-3 text-xs font-semibold uppercase tracking-[0.1em] text-mist">Subscribed</th>
                   <th className="px-4 py-3 text-xs font-semibold uppercase tracking-[0.1em] text-mist sr-only">Actions</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-ivory/10">
-                {subscribers.data.map((sub) => (
-                  <tr key={sub.id} className="hover:bg-ivory/5">
-                    <td className="px-4 py-3 text-ivory">{sub.email}</td>
-                    <td className="px-4 py-3">
-                      <StatusPill tone={STATUS_TONE[sub.status] ?? "muted"}>{sub.status}</StatusPill>
-                    </td>
-                    <td className="px-4 py-3 text-mist tabular-nums">
-                      {sub.subscribed_at
-                        ? new Intl.DateTimeFormat("en-US", { dateStyle: "medium" }).format(new Date(sub.subscribed_at))
-                        : "—"}
-                    </td>
-                    <td className="px-4 py-3 text-right">
-                      <DeleteSubscriberButton id={sub.id} email={sub.email} />
-                    </td>
-                  </tr>
-                ))}
+                {subscribers.data.map((sub) => {
+                  const name = [sub.fields?.name, sub.fields?.last_name].filter(Boolean).join(" ") || null;
+                  return (
+                    <tr key={sub.id} className="hover:bg-ivory/5">
+                      <td className="px-4 py-3 text-ivory">{sub.email}</td>
+                      <td className="px-4 py-3 text-mist">{name ?? <span className="text-mist/40">—</span>}</td>
+                      <td className="px-4 py-3">
+                        <StatusPill tone={STATUS_TONE[sub.status] ?? "muted"}>{sub.status}</StatusPill>
+                      </td>
+                      <td className="px-4 py-3 text-mist tabular-nums">
+                        {sub.subscribed_at
+                          ? new Intl.DateTimeFormat("en-US", { dateStyle: "medium" }).format(new Date(sub.subscribed_at))
+                          : "—"}
+                      </td>
+                      <td className="px-4 py-3">
+                        <div className="flex items-center justify-end gap-1">
+                          {groupId && sub.status === "active" && (
+                            <AddToGroupButton id={sub.id} email={sub.email} inGroup={false} />
+                          )}
+                          <DeleteSubscriberButton id={sub.id} email={sub.email} />
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })}
               </tbody>
             </table>
           </div>
         )}
 
         {/* Pagination */}
-        {subscribers.lastPage > 1 && (
+        {(subscribers.nextCursor || subscribers.prevCursor) && (
           <div className="mt-4 flex items-center gap-3">
-            {page > 1 && (
+            {subscribers.prevCursor && (
               <Link
-                href={`/admin/newsletter?page=${page - 1}`}
+                href={`/admin/newsletter?prev=${subscribers.prevCursor}${statusFilter ? `&status=${statusFilter}` : ""}${searchFilter ? `&search=${searchFilter}` : ""}${groupFilter ? `&group=${groupFilter}` : ""}`}
                 className="font-sans text-xs font-semibold text-gold-light underline underline-offset-4 hover:text-ivory"
               >
                 ← Previous
               </Link>
             )}
-            <span className="font-sans text-xs text-mist">
-              {page} / {subscribers.lastPage}
-            </span>
-            {page < subscribers.lastPage && (
+            {subscribers.nextCursor && (
               <Link
-                href={`/admin/newsletter?page=${page + 1}`}
+                href={`/admin/newsletter?cursor=${subscribers.nextCursor}${statusFilter ? `&status=${statusFilter}` : ""}${searchFilter ? `&search=${searchFilter}` : ""}${groupFilter ? `&group=${groupFilter}` : ""}`}
                 className="font-sans text-xs font-semibold text-gold-light underline underline-offset-4 hover:text-ivory"
               >
                 Next →

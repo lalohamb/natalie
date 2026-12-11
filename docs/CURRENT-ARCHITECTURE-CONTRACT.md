@@ -213,13 +213,15 @@ POST carrying only the slug. No component may link to `/api/checkout`.
 and `getPrice`. `saveBook` uses `getPrice` to keep a book's display price
 equal to the Stripe Price (Pricing Rules).
 
+`mailerlite.ts` exposes `getStats` (6 parallel calls — one total + one per status), `listGroups`, `listSubscribers` (cursor-based, optional status/search/groupId filters), `deleteSubscriber`, `addSubscriberToGroup`. Live-verified API shapes documented in `API-CONTRACTS.md`. Only `active` subscribers may be added to a group.
+
 ### iCal parser (`src/lib/ical-parser.ts`)
 Pure module (no I/O, no framework imports) so it is directly testable;
 `src/lib/ical.ts` fetches the feed and calls it.
 
 ### Admin Server Actions (`src/app/admin/actions.ts`)
 Session (`login`, `logout`), videos, files, calendar, books (`saveBook`,
-`deleteBook`, `setBookPublished`), newsletter (`deleteSubscriber`). Every
+`deleteBook`, `setBookPublished`), newsletter (`deleteSubscriber`, `assignSubscriberToGroup`). Every
 action except `login`/`logout` calls `requireAdmin()` first.
 
 ### Content Accessors
@@ -412,7 +414,7 @@ Operator intervention required:
 | `/admin/files` | ✅ Built | Uploads |
 | `/admin/books`, `/admin/books/new`, `/admin/books/[slug]` | ✅ Built | Book catalog management |
 | `/admin/calendar` | ✅ Built | Google Calendar connection |
-| `/admin/newsletter` | ✅ Built | MailerLite stats, groups, subscribers, delete |
+| `/admin/newsletter` | ✅ Built | MailerLite stats (6 parallel API calls), groups (clickable — filters subscriber table), subscribers with status/search/group filters, add-to-group (active only), delete; cursor-based pagination |
 | `/admin/donations` | ✅ Built | Stripe balance (all currencies), payments excluding book orders, filters; reports whether the donation-link env var is valid |
 | `/admin/book-sales` | ✅ Built | Orders, delivery addresses and revenue per book from the book store, matched through Checkout Sessions |
 | `/admin/integrations` | ✅ Built | Status derived from the env vars each feature reads |

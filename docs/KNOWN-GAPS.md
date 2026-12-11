@@ -1,6 +1,6 @@
 # KNOWN GAPS
 <!-- Baseline commit: 2847d0aa693a2c60c31ec688e0609b2b8993e63e -->
-<!-- Last updated: post-M4-X — Stripe origin fix, book detail layout, Teachings feature, video seed drift -->
+<!-- Last updated: post-M4-X — Stripe origin fix, book detail layout, Teachings feature, video seed drift; newsletter admin overhaul 2026-12-11 -->
 
 Every ⚠️ UNVERIFIED and ❌ GAP found across the governance documents is
 consolidated here. Each gap must be resolved or consciously deferred in a
@@ -48,10 +48,10 @@ decision, an account action, or a change that belongs to a section 1 item.
 
 | ID | Location | Nature | Risk | What is still needed |
 |---|---|---|---|---|
-| G-55 | `.env.local` (developer machine) | Local development still uses **live** Stripe, MailerLite and Resend credentials. The test suites can no longer reach them (see TEST-STRATEGY.md), but `npm run dev` / `npm start` can. `ADMIN_PASSWORD` is defined twice in the file **with different values** | MEDIUM | Developer action: switch to Stripe test keys and blank or sandbox provider keys locally; keep one `ADMIN_PASSWORD` line |
+| G-73 | `tests/contract/newsletter-provider.spec.ts` fixtures | Contract test fixtures still reflect old MailerLite API shapes: `meta.aggregations` (stats) and `meta.last_page` / `meta.total` (pagination). Live-verified shapes are `{ total }` at top level for stats, and `meta.next_cursor` / `meta.prev_cursor` for subscriber pagination. Fixtures need recapturing. | LOW | Recapture fixtures against live account; update `getStats()` and `listSubscribers()` contract tests | The test suites can no longer reach them (see TEST-STRATEGY.md), but `npm run dev` / `npm start` can. `ADMIN_PASSWORD` is defined twice in the file **with different values** | MEDIUM | Developer action: switch to Stripe test keys and blank or sandbox provider keys locally; keep one `ADMIN_PASSWORD` line |
 | G-28 | Contract test fixtures captured from real providers | ✅ RESOLVED M4-X — All `documented-shape` fixtures replaced with responses captured from live provider accounts on 2026-11-27: MailerLite (201 created, 200 exists, 401 unauth, 422 validation), Resend (200 sent, 422 domain error), Stripe (price found, price 404, checkout 400 error). Live IDs and personal data sanitized. 61/61 contract tests pass. Paginated read fixtures (payment-intents, checkout-sessions) and the checkout-session-created write fixture retain documented shapes as they require real orders to capture. |
 | G-09 | Analytics / error tracking | Code is in place and inert until configured: GA4 loads only when `NEXT_PUBLIC_GA_MEASUREMENT_ID` is set; server errors are logged as JSON by `src/instrumentation.ts` and also POSTed to `ERROR_REPORT_WEBHOOK_URL` when set. Browser-side errors are not reported | LOW | Owner decision: whether to use Google Analytics (the Privacy Policy must then name it) and where error notifications go |
-| G-51 | Newsletter adapter | `MAILERLITE_GROUP_ID` (optional) now files new subscribers under a group. Double opt-in is a MailerLite account setting (⚠️ UNVERIFIED) | LOW | Owner decision: group and opt-in policy |
+| G-51 | Newsletter adapter | `MAILERLITE_GROUP_ID` now files new subscribers under a group. Group ID `206581970688280409` ("Repair Room") set in `.env.local`. ✅ RESOLVED — group ID confirmed set; only `active` subscribers can be added to a group (bounced/unconfirmed excluded in UI). Double opt-in is a MailerLite account setting — owner decision. |
 
 ## 4. Resolved / superseded
 
